@@ -121,7 +121,7 @@ reveal2
 
 Out of all legal words, how often do you win by making guesses that have no influence on other guesses?
 
-```{r}
+```{r, strat1}
 absolute_randomness <- function(){
   guesses <- c()
   answer_random <- sample(words, 1)
@@ -147,7 +147,7 @@ If we remove the grayed out letters from each incorrect guess:
 
 ## one guess of the game
 
-```{r}
+```{r, strat2}
 
 library(stringr)
 
@@ -243,7 +243,7 @@ cat("Guess 2:", second_guess, "\n")
 cat("Colors: ", paste(feedback_2, collapse = " "), "\n")
 ```
 
-```{r}
+```{r, start22}
 library(stringr)
 
 
@@ -382,7 +382,7 @@ nsmims <- 1000
 
 Forcing you to play in hard mode
 
-```{r}
+```{r, simgame}
 simulate_wordle <- function(words, target_word = NULL, first_guess = NULL, max_guesses = 6, verbose = TRUE) {
   # Ensure words are clean lowercase character strings
   words <- tolower(as.character(words))
@@ -553,7 +553,7 @@ Some ways to switch it up:\
 
 # old code
 
-```{r}
+```{r, old}
 answer <- str_split(random[1], pattern="")[[1]] #answer
 answer
 guess <- str_split(random[2], pattern="")[[1]] #first guess
