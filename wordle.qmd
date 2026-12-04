@@ -1,10 +1,9 @@
 ---
-title: "wordle sim"
+title: "Wordle Simulation - Sydney Barber, Jack Dumanski, Tess Petrucci"
 format: pdf
 editor: visual
 ---
 
-### Sydney Barber, Jack Dumanski, Tess Petrucci
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
@@ -16,19 +15,19 @@ library(tidyverse)
 library(stringr)
 ```
 
-## list of all words
-
 ```{r, words}
+## list of all words
 words <- scan("./words.txt", what = character(), sep = ",", quote = "\"")
 ```
 
+```{r, commonwords}
 ## most common words
-
-```{r}
 common_words <- scan("./word_list_character_values.txt", what = character(), sep = ",", quote = "\"")
 ```
 
-## simulating one guess
+# intro work
+
+#### simulating one guess
 
 - need to sample from the words that meet those conditions
 - or go for consonants vowels???
@@ -123,9 +122,10 @@ reveal2
 
 ```
 
+
 # First Strategy: Complete Randomness
 
-Out of all legal words, how often do you win by making guesses that have no influence on other guesses? There are 14855 legal words in our word set, so by taking 6 random guesses without replacement, the probability of winning is $\sum_{i}^{6} 1/(14855 - i) = 1/14855 + 1/14854 + 1/14853 + 1/14852 + 1/14851 + 1/14850 \sim 0.00004$. We simulated 5 trials from sampling a random word with removal and printed the results below and see the ranges of wins out of 10000 plays. 
+Out of all legal words, how often do you win by making guesses that have no influence on other guesses? There are 14855 legal words in our word set, so by taking 6 random guesses without replacement, the probability of winning is $\sum_{i}^{6} 1/(14855 - i) = 1/14855 + 1/14854 + 1/14853 + 1/14852 + 1/14851 + 1/14850 \sim 0.00004$ or $0.004\%$. We simulated 5 trials from sampling a random word with removal and printed the results below and see the ranges of wins out of 10000 plays. 
 
 ```{r, strat1, echo = FALSE}
 absolute_randomness <- function(){
@@ -155,12 +155,9 @@ nsim <- 10000
 
 If we remove the grayed out letters from each incorrect guess:
 
-## one guess of the game
+### Intro: one guess of the game
 
 ```{r, strat2}
-
-library(stringr)
-
 # Setup target word and first guess
 target_word <- random[1]
 first_guess <- random[2]
@@ -498,16 +495,16 @@ simulate_wordle <- function(words, word_matrix,
 
 ```
 
-# Second Strategy Results 
+### Results 
 
-```{r}
+```{r, resultssecondstrat}
 wordle_games <- data.frame(
   target_word = character(),
   win = logical(),
   num_guesses = numeric() 
 )
 
-for (i in 1:1000) {
+for (i in 1:100) {
   wordle_games[i, ] <- simulate_wordle(
     words = words,
     word_matrix = word_matrix,
@@ -522,9 +519,12 @@ wordle_results <- wordle_games %>%
 wordle_results %>% select(win_rate, avg_guesses)
 ```
 
-# If more guesses were allowed, what would be the average win rate and average guesses?
+### If more guesses were allowed, what would be the average win rate and average guesses?
 
-```{r}
+```{r, moreguesses}
+
+#### why are we sampling only 1000 words here, this is supposed to be fror more guesses?
+
 new_words <- sample(words, 1000)
 new_word_matrix <- do.call(rbind, strsplit(new_words, ""))
 
@@ -552,9 +552,13 @@ wordle_results %>% select(win_rate, avg_guesses)
 wordle_games %>% ggplot(aes(x = num_guesses)) + geom_histogram() 
 ```
 
-# If you know 1000 words
+### If you know 1000 words
 
-```{r}
+Given that it is implausible that a single person knows all 14855 words in our legal words list, we decided to limit the amount of known words by randomly sampling 1000 words. This is approximately 6.7% of our legal words. Through our simulation, the only possible guesses are from those 1000 words. We want to see how this affects win probability? Our hypothesis is that it will decrease win probability overall.
+
+```{r, limited words known}
+
+#### SOMETHING WRONG HERE
 new_words <- sample(words, 1000)
 new_word_matrix <- do.call(rbind, strsplit(new_words, ""))
 new_answer <- sample(words, 1)
@@ -562,40 +566,81 @@ new_answer <- sample(words, 1)
 length(new_words) / length(words)
 
 if (new_answer %in% new_words){
-wordle_games2 <- data.frame(
+  wordle_games2 <- data.frame(
+    target_word = character(),
+    win = logical(),
+    num_guesses = numeric() 
+  )
+  
+  for (i in 1:100) {
+    wordle_games2[i, ] <- simulate_wordle(
+      words = new_words,
+      word_matrix = new_word_matrix,
+      verbose = FALSE, 
+      max_guesses = 15
+    )
+  }
+  #wordle_games <- wordle_games %>% mutate(color = )
+  wordle_results2 <- wordle_games2 %>%
+    summarize(win_rate = mean(as.logical(win)), 
+              avg_guesses = mean(as.numeric(num_guesses),na.rm = TRUE))
+  
+  wordle_results2 %>% select(win_rate, avg_guesses)
+  
+  wordle_games2 %>% ggplot(aes(x = num_guesses)) + geom_histogram() 
+} else {
+  return(FALSE)
+}
+```
+
+### If you have set first guesses
+
+According to https://wordsrated.com/guides/wordle-statistics/, the top four best first guesses are as follows: RAISE, SALET, RAILE, and SAINE. We decided to simulate the game using each of these starting guesses and see if it differs from a randomly sampled word as the starting guess.
+
+```{r, bestfirstwords}
+"raise" %in% words
+"salet" %in% words
+"raile" %in% words
+"saine" %in% words
+
+raise <- words[words == "raise"]
+salet <- words[words == "salet"]
+raile <- words[words == "raile"]
+saine <- words[words == "saine"]
+
+wordle_games <- data.frame(
   target_word = character(),
   win = logical(),
   num_guesses = numeric() 
 )
 
 for (i in 1:100) {
-  wordle_games2[i, ] <- simulate_wordle(
-    words = new_words,
-    word_matrix = new_word_matrix,
+  wordle_games[i, ] <- simulate_wordle(
+    words = words,
+    word_matrix = word_matrix,
+    first_guess = raise,
     verbose = FALSE, 
-    max_guesses = 15
+    max_guesses = 6
   )
 }
-#wordle_games <- wordle_games %>% mutate(color = )
-wordle_results2 <- wordle_games2 %>%
+
+wordle_results_raise <- wordle_games %>%
   summarize(win_rate = mean(as.logical(win)), 
             avg_guesses = mean(as.numeric(num_guesses),na.rm = TRUE))
+wordle_results %>% select(win_rate, avg_guesses)
 
-wordle_results2 %>% select(win_rate, avg_guesses)
-
-wordle_games2 %>% ggplot(aes(x = num_guesses)) + geom_histogram() 
-}
-else{
-  return(FALSE)
-}
 ```
 
 
-## simulate of game
+### simulate of game
 
 Forcing you to play in hard mode
 
 ```{r, simgame}
+
+
+#######   WHAT IS THIS CHUNK? IS STRATEGY 2 NOT HARD MODE? WHY IS THIS HERE?
+
 simulate_wordle <- function(words, target_word = NULL, first_guess = NULL, max_guesses = 6, verbose = TRUE) {
   # Ensure words are clean lowercase character strings
   words <- tolower(as.character(words))
@@ -763,6 +808,7 @@ Some ways to switch it up:\
   - y-guesses
 
   - for example far upper left is percentage of how often you get the first letter correct in first guess. Lower right is how often you get the last letter by your last guess
+
 
 # old code
 
