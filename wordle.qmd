@@ -4,7 +4,6 @@ format: pdf
 editor: visual
 ---
 
-
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
 #knitr::opts_chunk$set(warning = FALSE, message = FALSE)
@@ -122,10 +121,9 @@ reveal2
 
 ```
 
-
 # First Strategy: Complete Randomness
 
-Out of all legal words, how often do you win by making guesses that have no influence on other guesses? There are 14855 legal words in our word set, so by taking 6 random guesses without replacement, the probability of winning is $\sum_{i}^{6} 1/(14855 - i) = 1/14855 + 1/14854 + 1/14853 + 1/14852 + 1/14851 + 1/14850 \sim 0.00004$ or $0.004\%$. We simulated 5 trials from sampling a random word with removal and printed the results below and see the ranges of wins out of 10000 plays. 
+Out of all legal words, how often do you win by making guesses that have no influence on other guesses? There are 14855 legal words in our word set, so by taking 6 random guesses without replacement, the probability of winning is $\sum_{i}^{6} 1/(14855 - i) = 1/14855 + 1/14854 + 1/14853 + 1/14852 + 1/14851 + 1/14850 \sim 0.00004$ or $0.004\%$. We simulated 5 trials from sampling a random word with removal and printed the results below and see the ranges of wins out of 10000 plays.
 
 ```{r, strat1, echo = FALSE}
 absolute_randomness <- function(){
@@ -248,128 +246,6 @@ for (i in 1:5) {
 #Print guess 2 and its colors
 cat("Guess 2:", second_guess, "\n")
 cat("Colors: ", paste(feedback_2, collapse = " "), "\n")
-```
-
-```{r start22}
-# library(stringr)
-# 
-# 
-# # DONT SIMULATE THIS ONE 
-# 
-# simulate_wordle <- function(words, target_word = NULL, first_guess = NULL, max_guesses = 6, verbose = TRUE) {
-#   # Ensure words are clean lowercase character strings
-#   words <- tolower(as.character(words))
-#   
-#   # Pick random target and first guess if not provided
-#   if (is.null(target_word)) target_word <- sample(words, 1)
-#   if (is.null(first_guess)) first_guess <- sample(words, 1)
-#   
-#   target_letters <- str_split(target_word, pattern = "")[[1]]
-#   valid_letters <- letters
-#   remaining_words <- words
-  
-#   if (verbose) {
-#     cat("Target Answer:", target_word, "\n\n")
-#   }
-#   
-#   current_guess <- first_guess
-#   guess_history <- character()
-#   
-#   for (turn in 1:max_guesses) {
-#     guess_letters <- str_split(current_guess, pattern = "")[[1]]
-#     feedback <- character(5)
-#     
-#     # 1. Evaluate the current guess (Green, Yellow, Grey)
-#     for (i in 1:5) {
-#       if (guess_letters[i] == target_letters[i]) {
-#         feedback[i] <- "green"
-#       } else if (guess_letters[i] %in% target_letters) {
-#         feedback[i] <- "yellow"
-#       } else {
-#         feedback[i] <- "grey"
-#       }
-#     }
-#     
-#     guess_history <- c(guess_history, current_guess)
-#     
-#     if (verbose) {
-#       cat("Guess", turn, ":", current_guess, "\n")
-#       cat("Colors: ", paste(feedback, collapse = " "), "\n\n")
-#     }
-#     
-#     # Stop early if all 5 letters are green
-#     if (all(feedback == "green")) {
-#       if (verbose) cat("Solved in", turn, "guesses!\n")
-#       return(list(target_word, TRUE, turn, c(guess_history)
-#       ))
-#     }
-#     
-#     # 2. Update valid letters (only remove grey if it's not green/yellow elsewhere in the guess)
-#     active_letters <- guess_letters[feedback %in% c("green", "yellow")]
-#     for (i in 1:5) {
-#       if (feedback[i] == "grey" && !(guess_letters[i] %in% active_letters)) {
-#         valid_letters <- valid_letters[valid_letters != guess_letters[i]]
-#       }
-#     }
-#     
-#     yellow_letters <- guess_letters[feedback == "yellow"]
-#     
-#     # 3. Filter remaining_words for the next turn
-#     next_remaining <- c()
-#     
-#     for (word in remaining_words) {
-#       # Don't re-guess the exact word we just tried
-#       if (word == current_guess) next
-#       
-#       candidate_letters <- str_split(word, pattern = "")[[1]]
-#       
-#       # Rule A: Only valid (non-grey) letters
-#       uses_valid_letters <- all(candidate_letters %in% valid_letters)
-#       
-#       # Rule B: Includes all discovered yellow letters
-#       includes_yellows <- all(yellow_letters %in% candidate_letters)
-#       
-#       # Rule C: Yellow letters cannot be in the same spot
-#       yellow_spot_clash <- FALSE
-#       for (i in 1:5) {
-#         if (feedback[i] == "yellow" && candidate_letters[i] == guess_letters[i]) {
-#           yellow_spot_clash <- TRUE
-#           break
-#         }
-#       }
-#       
-#       # Rule D: Green letters stay locked in place
-#       green_spot_mismatch <- FALSE
-#       for (i in 1:5) {
-#         if (feedback[i] == "green" && candidate_letters[i] != guess_letters[i]) {
-#           green_spot_mismatch <- TRUE
-#           break
-#         }
-#       }
-#       
-#       if (uses_valid_letters && includes_yellows && !yellow_spot_clash && !green_spot_mismatch) {
-#         next_remaining <- c(next_remaining, word)
-#       }
-#     }
-#     
-#     remaining_words <- next_remaining
-#     
-#     # Safety check in case no valid words remain
-#     if (length(remaining_words) == 0) break
-#     
-#     # 4. Pick the next guess (handle single-element vector safely in sample())
-#     if (length(remaining_words) == 1) {
-#       current_guess <- remaining_words[1]
-#     } else {
-#       current_guess <- sample(remaining_words, 1)
-#     }
-#   }
-#   
-#   if (verbose) cat("Failed to solve within", max_guesses, "guesses.\n")
-#   
-#   return(list(target_word, FALSE, NA, c(guess_history)
-#   ))
-# }
 ```
 
 ```{r efficient-start22, echo = FALSE}
@@ -495,7 +371,7 @@ simulate_wordle <- function(words, word_matrix,
 
 ```
 
-### Results 
+### Results
 
 ```{r, resultssecondstrat}
 wordle_games <- data.frame(
@@ -630,7 +506,6 @@ wordle_results_raise <- wordle_games %>%
 wordle_results %>% select(win_rate, avg_guesses)
 
 ```
-
 
 ### simulate of game
 
@@ -809,7 +684,6 @@ Some ways to switch it up:\
 
   - for example far upper left is percentage of how often you get the first letter correct in first guess. Lower right is how often you get the last letter by your last guess
 
-
 # old code
 
 ```{r, old}
@@ -860,4 +734,126 @@ Some ways to switch it up:\
 # 
 # guess2 <- sample(possible_words, 1) #second guess
 # guess2
+
+######## OLD Simulate Wordle #########
+
+# library(stringr)
+# 
+# 
+# # DONT SIMULATE THIS ONE 
+# 
+# simulate_wordle <- function(words, target_word = NULL, first_guess = NULL, max_guesses = 6, verbose = TRUE) {
+#   # Ensure words are clean lowercase character strings
+#   words <- tolower(as.character(words))
+#   
+#   # Pick random target and first guess if not provided
+#   if (is.null(target_word)) target_word <- sample(words, 1)
+#   if (is.null(first_guess)) first_guess <- sample(words, 1)
+#   
+#   target_letters <- str_split(target_word, pattern = "")[[1]]
+#   valid_letters <- letters
+#   remaining_words <- words
+
+#   if (verbose) {
+#     cat("Target Answer:", target_word, "\n\n")
+#   }
+#   
+#   current_guess <- first_guess
+#   guess_history <- character()
+#   
+#   for (turn in 1:max_guesses) {
+#     guess_letters <- str_split(current_guess, pattern = "")[[1]]
+#     feedback <- character(5)
+#     
+#     # 1. Evaluate the current guess (Green, Yellow, Grey)
+#     for (i in 1:5) {
+#       if (guess_letters[i] == target_letters[i]) {
+#         feedback[i] <- "green"
+#       } else if (guess_letters[i] %in% target_letters) {
+#         feedback[i] <- "yellow"
+#       } else {
+#         feedback[i] <- "grey"
+#       }
+#     }
+#     
+#     guess_history <- c(guess_history, current_guess)
+#     
+#     if (verbose) {
+#       cat("Guess", turn, ":", current_guess, "\n")
+#       cat("Colors: ", paste(feedback, collapse = " "), "\n\n")
+#     }
+#     
+#     # Stop early if all 5 letters are green
+#     if (all(feedback == "green")) {
+#       if (verbose) cat("Solved in", turn, "guesses!\n")
+#       return(list(target_word, TRUE, turn, c(guess_history)
+#       ))
+#     }
+#     
+#     # 2. Update valid letters (only remove grey if it's not green/yellow elsewhere in the guess)
+#     active_letters <- guess_letters[feedback %in% c("green", "yellow")]
+#     for (i in 1:5) {
+#       if (feedback[i] == "grey" && !(guess_letters[i] %in% active_letters)) {
+#         valid_letters <- valid_letters[valid_letters != guess_letters[i]]
+#       }
+#     }
+#     
+#     yellow_letters <- guess_letters[feedback == "yellow"]
+#     
+#     # 3. Filter remaining_words for the next turn
+#     next_remaining <- c()
+#     
+#     for (word in remaining_words) {
+#       # Don't re-guess the exact word we just tried
+#       if (word == current_guess) next
+#       
+#       candidate_letters <- str_split(word, pattern = "")[[1]]
+#       
+#       # Rule A: Only valid (non-grey) letters
+#       uses_valid_letters <- all(candidate_letters %in% valid_letters)
+#       
+#       # Rule B: Includes all discovered yellow letters
+#       includes_yellows <- all(yellow_letters %in% candidate_letters)
+#       
+#       # Rule C: Yellow letters cannot be in the same spot
+#       yellow_spot_clash <- FALSE
+#       for (i in 1:5) {
+#         if (feedback[i] == "yellow" && candidate_letters[i] == guess_letters[i]) {
+#           yellow_spot_clash <- TRUE
+#           break
+#         }
+#       }
+#       
+#       # Rule D: Green letters stay locked in place
+#       green_spot_mismatch <- FALSE
+#       for (i in 1:5) {
+#         if (feedback[i] == "green" && candidate_letters[i] != guess_letters[i]) {
+#           green_spot_mismatch <- TRUE
+#           break
+#         }
+#       }
+#       
+#       if (uses_valid_letters && includes_yellows && !yellow_spot_clash && !green_spot_mismatch) {
+#         next_remaining <- c(next_remaining, word)
+#       }
+#     }
+#     
+#     remaining_words <- next_remaining
+#     
+#     # Safety check in case no valid words remain
+#     if (length(remaining_words) == 0) break
+#     
+#     # 4. Pick the next guess (handle single-element vector safely in sample())
+#     if (length(remaining_words) == 1) {
+#       current_guess <- remaining_words[1]
+#     } else {
+#       current_guess <- sample(remaining_words, 1)
+#     }
+#   }
+#   
+#   if (verbose) cat("Failed to solve within", max_guesses, "guesses.\n")
+#   
+#   return(list(target_word, FALSE, NA, c(guess_history)
+#   ))
+# }
 ```
