@@ -26,7 +26,7 @@ We decided to analyze different methods to calculate win probabilities to ascert
 
 We began with two methods: complete randomness and hard mode. We then decided to build off of hard mode, changing some of the rules of Wordle and attempting different strategies. Using these methods and strategies, we attempted to find the best gameplay for Wordle. 
 
-# **Methodology** 
+# **Methodology**
 
 ## Method 1: Complete Randomness
 
@@ -377,7 +377,7 @@ simulate_wordle_common <- function(words, common_words = words,
 
 ## First Strategy: Complete Randomness
 
-Out of all legal words, how often do you win by making guesses that have no influence on other guesses? There are 14855 legal words in our word set, so by taking 6 random guesses without replacement, the probability of winning is $\sum_{i}^{6} 1/(14855 - i) = 1/14855 + 1/14854 + 1/14853 + 1/14852 + 1/14851 + 1/14850 \sim 0.00004$ or $0.004\%$. We simulated 5 trials from sampling a random word with removal and printed the results below and see the ranges of wins out of 10000 plays. None resulted in more than `r max(df_random$wins_per_10000)` wins out of 10000.
+Out of all legal words, how often do you win by making guesses that have no influence on other guesses? There are 14855 legal words in our word set, so by taking 6 random guesses without replacement, the probability of winning is $\sum_{i}^{6} 1/(14855 - i) = 1/14855 + 1/14854 + 1/14853 + 1/14852 + 1/14851 + 1/14850 \sim 0.00004$ or $0.004\%$. We simulated 5 trials from sampling a random word with removal and printed the results above and see the ranges of wins out of 10000 plays. None resulted in more than `r max(df_random$wins_per_10000)` wins out of 10000.
 
 ## Hard mode --- 6 guesses
 
@@ -406,9 +406,13 @@ wordle_results6 <- wordle_games6 %>%
 # wordle_games6 %>% ggplot(aes(x = num_guesses)) + geom_histogram(binwidth = 1, fill = "#6ca965", color = "#787c7f", linewidth = 1.5) + labs(x = "Number of Guesses", y = "Frequency", title = "Histogram for Hard Mode, 6 guesses")
 ```
 
-The win rate for playing wordle hard mode with 6 guesses is: `r wordle_results6$win_rate` . The average number of guesses is `r wordle_results6$avg_guesses` which is visualized with the below graph: `r wordle_games6 %>% ggplot(aes(x = num_guesses)) + geom_histogram(binwidth = 1, fill = "#6ca965", color = "#787c7f", linewidth = 1.5) + labs(x = "Number of Guesses", y = "Frequency", title = "Histogram for Hard Mode, 6 guesses")`
+The win rate for playing wordle hard mode with 6 guesses is: `r wordle_results6$win_rate` . The average number of guesses is `r wordle_results6$avg_guesses` which is visualized with the below graph:
 
-## Hard mode --- many guesses 
+```{r, echo = FALSE}
+wordle_games6 %>% ggplot(aes(x = num_guesses)) + geom_histogram(binwidth = 1, fill = "#6ca965", color = "#787c7f", linewidth = 1.5) + labs(x = "Number of Guesses", y = "Frequency", title = "Histogram for Hard Mode, 6 guesses")
+```
+
+## Hard mode --- many guesses
 
 ```{r}
 wordle_games30 <- data.frame(
@@ -444,7 +448,19 @@ wordle_results30 <- wordle_games30 %>%
 
 ```
 
-The win rate for playing wordle hard mode with many guesses is: `r wordle_results30$win_rate` . The average number of guesses is `r wordle_results30$avg_guesses` which is visualized with the below graph: `r wordle_games30 %>% ggplot(aes(x = num_guesses)) + geom_histogram(binwidth = 1, fill = "#6ca965", color = "#787c7f", linewidth = 1.5) + labs(x = "Number of Guesses", y = "Frequency", title = "Histogram for Hard Mode, 6 guesses")` The maximum number of guesses was `r max(wordle_games30$num_guesses)` , showing that out conservative strategies make it difficult to fail after only a few more guesses.
+The win rate for playing wordle hard mode with many guesses is: `r wordle_results30$win_rate` . The average number of guesses is `r wordle_results30$avg_guesses` which is visualized with the below graph. The maximum number of guesses was `r max(wordle_games30$num_guesses)` , showing that our conservative strategies make it difficult to fail after only a few more guesses.
+
+```{r, echo = FALSE}
+wordle_games30 %>% ggplot(aes(x = num_guesses)) + geom_histogram(binwidth = 1, fill = "#6ca965", color = "#787c7f", linewidth = 1.0) + geom_vline(
+    xintercept = 6.5,
+    color = "#c8b653",
+    linetype = "dashed",
+    linewidth = 1
+  ) + scale_x_continuous(
+    breaks = c(1:15),
+    labels = c(1:15)
+  ) + labs(x = "Number of Guesses 1 - 15", y = "Frequency", title = "Histogram of Hard Mode, 15 Guesses")
+```
 
 ## Graphing Win % vs Allowed Guesses
 
@@ -461,19 +477,19 @@ row <- 1
 
 for (i in 1:15) {
   for (j in 1:500) {
-    
+
     result <- simulate_wordle_common(
       words = words,
       word_matrix = word_matrix,
       verbose = FALSE,
       max_guesses = i
     )
-    
+
     wordle_games_n$target_word[row] <- result$target_word
     wordle_games_n$win[row] <- result$win
     wordle_games_n$num_guesses[row] <- result$num_guesses
     wordle_games_n$max_guesses[row] <- i
-    
+
     row <- row + 1
   }
 }
@@ -482,9 +498,9 @@ wordle_results_n <- wordle_games_n %>%
   summarize(win_rate = mean(win))
 
 # wordle_results_n %>% ggplot(aes(x = max_guesses, y = win_rate)) + geom_point() + geom_smooth(color = "#6ca965") + geom_vline(
-#   xintercept = 6.5, 
-#   color = "#c8b653", 
-#   linetype = "dashed", 
+#   xintercept = 6.5,
+#   color = "#c8b653",
+#   linetype = "dashed",
 #   linewidth = 1
 # ) + scale_x_continuous(
 #   breaks = c(1:15),
@@ -492,7 +508,11 @@ wordle_results_n <- wordle_games_n %>%
 # ) + labs(x = "Max Guesses 1 - 15", y = "Win Probability", title = "Scatter plot of number of guesses allowed vs win %, Hard Mode")
 ```
 
-To visualize the win percentage over all numbers of guesses, we created a scatter plot of win probability versus total number of guesses. Our overall strategy resulted in a distribution that centered around \~ 5 guesses for most of our Hard Mode strategies, but this figure displays the shape of the overall distribution for our initial hard mode strategy. `r wordle_results_n %>% ggplot(aes(x = max_guesses, y = win_rate)) + geom_point() + geom_smooth(color = "#6ca965") + geom_vline( xintercept = 6.5, color = "#c8b653", linetype = "dashed", linewidth = 1 ) + scale_x_continuous( breaks = c(1:15), labels = c(1:15) ) + labs(x = "Max Guesses 1 - 15", y = "Win Probability", title = "Scatter plot of number of guesses allowed vs win %, Hard Mode")`
+To visualize the win percentage over all numbers of guesses, we created a scatter plot of win probability versus total number of guesses. Our overall strategy resulted in a distribution that centered around \~ 5 guesses for most of our Hard Mode strategies, but this figure displays the shape of the overall distribution for our initial hard mode strategy.
+
+```{r, echo = FALSE}
+wordle_results_n %>% ggplot(aes(x = max_guesses, y = win_rate)) + geom_point() + geom_smooth(color = "#6ca965") + geom_vline( xintercept = 6.5, color = "#c8b653", linetype = "dashed", linewidth = 1 ) + scale_x_continuous( breaks = c(1:15), labels = c(1:15) ) + labs(x = "Max Guesses 1 - 15", y = "Win Probability", title = "Scatter plot of number of guesses allowed vs win %, Hard Mode")
+```
 
 ```{r matrices, echo = FALSE}
 words <- unique(words[nchar(words) == 5])
@@ -529,10 +549,13 @@ wordle_results_common <- wordle_games_common %>%
 
 ## Hard Mode — Prioritizing Common Words
 
-Given that it is implausible that a single person knows all `r length(words)` words in our legal words list, we decided to limit the amount of known words by randomly sampling `r length(common_words)` words. This is approximately $20.9$% of our legal words. The win probability with this strategy was `r wordle_results_common$win_rate` , and the number of guesses was `r wordle_results_common$num_guesses` , perhaps showing a more efficient strategy. The graph had a distribution `r wordle_games_common %>% ggplot(aes(x = num_guesses)) + geom_histogram(binwidth = 1, fill = "#6ca965", color = "#787c7f", linewidth = 1.5) + labs(x = "Number of Guesses", y = "Frequency", title = "Histogram for Hard Mode, Common Words, 6 guesses")` .
+Given that it is implausible that a single person knows all `r length(words)` words in our legal words list, we decided to limit the amount of known words by randomly sampling `r length(common_words)` words. This is approximately $20.9$% of our legal words. The win probability with this strategy was `r wordle_results_common$win_rate` , and the number of guesses was `r wordle_results_common$avg_guesses` , perhaps showing a more efficient strategy. The graph had a distribution.
+
+```{r, echo = FALSE}
+wordle_games_common %>% ggplot(aes(x = num_guesses)) + geom_histogram(binwidth = 1, fill = "#6ca965", color = "#787c7f", linewidth = 1.5) + labs(x = "Number of Guesses", y = "Frequency", title = "Histogram for Hard Mode, Common Words, 6 guesses")
+```
 
 ```{r, limited words known}
-
 wordle_games_common_n <- data.frame(
   target_word = character(),
   win = logical(),
@@ -553,21 +576,21 @@ wordle_results_common_n <- wordle_games_common_n %>%
   summarize(win_rate = mean(as.logical(win)), 
             avg_guesses = mean(as.numeric(num_guesses),na.rm = TRUE))
 
-wordle_results_common_n %>% select(win_rate, avg_guesses)
+# wordle_results_common_n %>% select(win_rate, avg_guesses)
 
 wordle_games_common_n %>% ggplot(aes(x = num_guesses)) + geom_histogram(binwidth = 1, fill = "#6ca965", color = "#787c7f", linewidth = 1.5) + labs(x = "Number of Guesses", y = "Frequency", title = "Histogram for Hard Mode, Common Words, more guesses")
 ```
 
 ## Hypothesis Test for strategy differences
 
-To test if these was significance between starting with common words versus not and the impact on win rate, we conducted a two-sample t-test. Testing for difference in the number of guesses needed to win for six total guesses, including games lost (number of guesses = NA), the p-value was `r t.test(wordle_games6$num_guesses, wordle_games_common$num_guesses)`, which gives significant evidence of difference in means at an $\alpha$ of 0.1. The directionality shows that the mean number of guesses is lower for the common guesses strategy (`r mean(wordle_games_common$num_guesses)` ) than the normal strategy (`r mean(wordle_games_6$num_guesses)` ). The t-test for allowing groups more guesses was insignificant with a p-value of `r t.test(wordle_games$num_guesses, wordle_games_common_n$num_guesses)$p.value` .
+To test if these was significance between starting with common words versus not and the impact on win rate, we conducted a two-sample t-test. Testing for difference in the number of guesses needed to win for six total guesses, including games lost (number of guesses = NA), the p-value was `r t.test(wordle_games6$num_guesses, wordle_games_common$num_guesses)$p.value`, which does not give significant evidence of difference in means at an $\alpha$ of 0.05. The directionality shows that the mean number of guesses is lower for the common guesses strategy (`r mean(wordle_games_common$num_guesses, na.rm = TRUE)` ) than the normal strategy (`r mean(wordle_games6$num_guesses, na.rm = TRUE)` ). The t-test for allowing groups more guesses was insignificant with a p-value of `r t.test(wordle_games30$num_guesses, wordle_games_common_n$num_guesses)$p.value` .
 
 ```{r}
-t.test(wordle_games6$num_guesses, wordle_games_common$num_guesses)
-t.test(wordle_games30$num_guesses, wordle_games_common_n$num_guesses)$p.value
+# t.test(wordle_games6$num_guesses, wordle_games_common$num_guesses)
+# t.test(wordle_games30$num_guesses, wordle_games_common_n$num_guesses)$p.value
 ```
 
-## Hard Mode — Best First Guesses 
+## Hard Mode — Best First Guesses
 
 According to https://wordsrated.com/guides/wordle-statistics/, the top four best first guesses are as follows: RAISE, SALET, RAILE, and SAINE. We decided to simulate the game using each of these starting guesses and see if it differs from a randomly sampled word as the starting guess. The histograms of each guess are below, with analysis further down.
 
@@ -702,8 +725,24 @@ None of the distributions of number of guesses seemed to have a stark difference
 
 |   | Win % | Average Guesses |
 |------------------------|------------------------|------------------------|
-| Complete Randomness | $0.004\%$ | NA |
-| Hard Mode - Regular | `r wordle_results6$win_rate` | `r wordle_results6$avg_guesses` |
-| Hard Mode - More Guesses | `r wordle_results30$win_rate` | `r wordle_results30$avg_guesses` |
-| Hard Mode - Common Words | `wordle_results_common$win_rate` | `wordle_results_common$num_guesses` |
-| Hard Mode -  Best 1st Guess | `r data_first$win_rate[1]` | `r as.numeric(data_first %>% arrange(num_guesses) %>% select(num_guesses) %>% head(1))` |
+| Complete Randomness | $0.00004$ | NA |
+| Hard Mode - Regular | `r 100* wordle_results6$win_rate` | `r wordle_results6$avg_guesses` |
+| Hard Mode - More Guesses | `r 100 * wordle_results30$win_rate` | `r wordle_results30$avg_guesses` |
+| Hard Mode - Common Words | `r 100 * wordle_results_common$win_rate` | `r wordle_results_common$avg_guesses` |
+| Hard Mode - Best 1st Guess | `r 100 * data_first$win_rate[1]` | `r as.numeric(data_first %>% arrange(num_guesses) %>% select(num_guesses) %>% head(1))` |
+
+# Conclusions / Future Work
+
+We could see from the results table that largest win % was from guessing the set of common words first, and the lowest average guesses was the best first guess strategy. This makes sense, as the most common words feasibly use the most common letters eliminates the most used letters first, and leads to the quickest process of guessing. Using the best first words evidently produced the lowest average guesses, showing that these words provide a noticeable impact on the win speed. 
+
+We ran into some issues when simulating Wordle. Specifically, playing Wordle on normal mode means that the player can guess any word without adhering to rules about letter positions and letter requirements. In this sense, personal strategies are required. The issue with this, however, is that strategy typically changes during the game and between games as well. Moving forward, it would be interesting to test some of our strategies in normal mode. Some additional strategies can be starting with vowel or consonant-heavy words or eliminating as many letters from the alphabet quickly to reduce the possible letter pool.  
+
+Another issue we ran into was double letter words. Our original code did not account for double letter words, so it would assign a yellow to both instances, even if there was only one in the correct word. In Wordle, if the correct word is GREAT and the player guesses PEGGY, only one of the G’s would turn yellow. If the correct word is PEGGY and the player guesses GOING, both G’s would turn yellow. We had to change our code to apply this rule to our simulation, but it worked after much troubleshooting. 
+
+Future additions to simulating Wordle would be changing the length of the words themselves. We would analyze how win percentage and average guesses change with different word lengths. We would assume that the shorter the word, the easier it is to guess the correct word, and vice versa.
+
+# Appendix: Code 
+
+```{r appendix, ref.label=knitr::all_labels(), echo=TRUE, eval=FALSE}
+
+```
