@@ -20,7 +20,7 @@ header-includes:
 
 # Introduction
 
-In this project, we analyzed the popular New York Times (NYT) game Wordle. Wordle is a word guessing game, where, each day, users are given six chances to guess one five-letter word. When a user guesses a word, if any of the letters are in the same position as the same letter in the correct word, that letter turns green. If the user’s word has a letter in it that is in the correct word, but not the correct position, it turns yellow. If the word has letters that are not in the correct word, those letters become gray. For example, if the correct word is GIBBS and the user guesses SKLAR then the color order would be $\textcolor{yellow}{S}\textcolor{gray}{K}\textcolor{gray}{L}\textcolor{gray}{A}\textcolor{gray}{R}$. \
+In this project, we analyzed the popular New York Times (NYT) game Wordle. Wordle is a word guessing game, where, each day, users are given six chances to guess one five-letter word. When a user guesses a word, if any of the letters are in the same position as the same letter in the correct word, that letter turns green. If the user’s word has a letter in it that is in the correct word, but not the correct position, it turns yellow. If the word has letters that are not in the correct word, those letters become gray. For example, if the correct word is GIBBS and the user guesses SKLAR then the color order would be yellow-gray-gray-gray-gray. \
 
 We decided to analyze different methods to calculate win probabilities to ascertain which one or more ways to play Wordle is the best. We used two different measures to determine “best”: overall win percentage for a certain number of trials and average number of guesses it takes to win the game. \
 
